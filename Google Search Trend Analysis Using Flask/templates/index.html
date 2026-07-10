@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Google Trends Analyzer</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- BACKGROUND GRID -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">📊</span>
+        <span class="logo-text">Trends<span class="accent">Lab</span></span>
+      </div>
+      <div class="header-badge">Powered by Google Trends</div>
+    </div>
+  </header>
+
+  <!-- HERO SEARCH -->
+  <section class="hero">
+    <div class="hero-tag">Real-time search intelligence</div>
+    <h1 class="hero-title">Discover What the<br><span class="accent">World is Searching</span></h1>
+    <p class="hero-sub">Analyze Google Search trends — explore interest over time, regional popularity, and related topics.</p>
+
+    <!-- SEARCH BAR -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="keyword" placeholder="Enter a keyword... (e.g. Python, AI, Cricket)" />
+        <select id="timeframe" class="tf-select">
+          <option value="now 1-H">Last 1 Hour</option>
+          <option value="now 7-d">Last 7 Days</option>
+          <option value="today 1-m">Last Month</option>
+          <option value="today 12-m" selected>Last 12 Months</option>
+          <option value="today 5-y">Last 5 Years</option>
+        </select>
+        <button class="search-btn" onclick="runAnalysis()">
+          <span id="btn-text">Analyze</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+      </div>
+      <div id="error-msg" class="error-msg hidden"></div>
+    </div>
+
+    <!-- COMPARE TAB -->
+    <div class="compare-toggle">
+      <label class="toggle-label">
+        <input type="checkbox" id="compare-mode" onchange="toggleCompare()" />
+        <span class="toggle-slider"></span>
+        Compare Two Keywords
+      </label>
+      <div id="compare-inputs" class="compare-inputs hidden">
+        <input type="text" id="kw1" placeholder="Keyword 1 (e.g. Python)" class="cmp-input"/>
+        <span class="vs-badge">VS</span>
+        <input type="text" id="kw2" placeholder="Keyword 2 (e.g. JavaScript)" class="cmp-input"/>
+        <button class="search-btn small" onclick="runCompare()">Compare</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <div id="stats-strip" class="stats-strip hidden">
+    <div class="stat-card">
+      <div class="stat-label">Keyword</div>
+      <div class="stat-value" id="stat-kw">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Peak Interest</div>
+      <div class="stat-value accent" id="stat-peak">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Interest</div>
+      <div class="stat-value" id="stat-avg">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Country</div>
+      <div class="stat-value" id="stat-country">—</div>
+    </div>
+  </div>
+
+  <!-- CHARTS SECTION -->
+  <main class="main-grid" id="charts-section">
+
+    <!-- LINE CHART: Interest Over Time -->
+    <div class="chart-card wide" id="card-time">
+      <div class="card-header">
+        <div class="card-title">📈 Interest Over Time</div>
+        <div class="card-sub" id="time-sub">Search trend timeline</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="timeChart"></canvas>
+        <div class="chart-placeholder" id="ph-time">
+          <div class="ph-icon">📈</div>
+          <div class="ph-text">Search a keyword to see trend data</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAR CHART: By Region -->
+    <div class="chart-card" id="card-region">
+      <div class="card-header">
+        <div class="card-title">🌍 Interest by Country</div>
+        <div class="card-sub">Top 10 countries</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="regionChart"></canvas>
+        <div class="chart-placeholder" id="ph-region">
+          <div class="ph-icon">🌍</div>
+          <div class="ph-text">Country data will appear here</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELATED QUERIES -->
+    <div class="chart-card" id="card-related">
+      <div class="card-header">
+        <div class="card-title">🔗 Related Queries</div>
+        <div class="card-sub">Top related searches</div>
+      </div>
+      <div id="related-tags" class="related-container">
+        <div class="chart-placeholder">
+          <div class="ph-icon">🔗</div>
+          <div class="ph-text">Related queries will appear here</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARE CHART (hidden initially) -->
+    <div class="chart-card wide hidden" id="card-compare">
+      <div class="card-header">
+        <div class="card-title">⚔️ Keyword Comparison</div>
+        <div class="card-sub" id="compare-sub">—</div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="compareChart"></canvas>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <h2 class="section-title">How It Works</h2>
+    <div class="steps-row">
+      <div class="step"><div class="step-num">1</div><div class="step-icon">⌨️</div><div class="step-label">Type Keyword</div></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">2</div><div class="step-icon">⚙️</div><div class="step-label">Flask API</div></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">3</div><div class="step-icon">📡</div><div class="step-label">pytrends fetches</div></div>
+      <div class="step-arrow">→</div>
+      <div class="step"><div class="step-num">4</div><div class="step-icon">📊</div><div class="step-label">Charts render</div></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Built with 🐍 Python · Flask · pytrends · Chart.js
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
